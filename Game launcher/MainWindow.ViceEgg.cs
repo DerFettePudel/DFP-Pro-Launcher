@@ -467,7 +467,7 @@ namespace Game_launcher
             shape = U(shape, E(185, 70, 130, 90));
             shape = U(shape, E(180, 95, 80, 60));
             shape = U(shape, E(240, 95, 80, 60));
-            shape = U(shape, new RectangleGeometry(new System.Windows.Rect(222, 270, 56, 90)));
+            shape = U(shape, new RectangleGeometry(new System.Windows.Rect(198, 262, 104, 100), 30, 30));
 
             var ink = new SolidColorBrush(WColor.FromRgb(0x2A, 0x0E, 0x4A));
             var inner = new Canvas { Width = 500, Height = 500, RenderTransform = new TranslateTransform(-95, -62) };
@@ -481,9 +481,53 @@ namespace Game_launcher
                 StrokeLineJoin = PenLineJoin.Round
             });
 
-            void Dot(double x, double y, double w, double h) => inner.Children.Add(new Shapes.Path { Data = E(x, y, w, h), Fill = ink });
-            Dot(200, 175, 20, 20);
-            Dot(280, 175, 20, 20);
+            // Sonnenbrille: verspiegelte Gläser im Sonnenuntergang, weißes Gestell, Bügel bis zu den Ohren
+            var lensFill = new LinearGradientBrush(new GradientStopCollection
+            {
+                new(WColor.FromRgb(0x1A, 0x0A, 0x33), 0.0),
+                new(WColor.FromRgb(0x5A, 0x1F, 0x7A), 0.45),
+                new(WColor.FromRgb(0xFF, 0x4F, 0x9A), 0.8),
+                new(WColor.FromRgb(0xFF, 0xB0, 0x6E), 1.0)
+            }, 90);
+            foreach (string temple in new[] { "M 180 178 L 150 170", "M 320 178 L 350 170", "M 240 180 Q 250 171 260 180" })
+            {
+                inner.Children.Add(new Shapes.Path
+                {
+                    Data = Geometry.Parse(temple),
+                    Stroke = System.Windows.Media.Brushes.White,
+                    StrokeThickness = 7,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round
+                });
+            }
+            foreach (string lens in new[]
+            {
+                "M 176 168 L 244 168 Q 246 198 228 210 L 194 210 Q 174 200 176 168 Z",
+                "M 256 168 L 324 168 Q 326 200 306 210 L 272 210 Q 254 198 256 168 Z"
+            })
+            {
+                inner.Children.Add(new Shapes.Path
+                {
+                    Data = Geometry.Parse(lens),
+                    Fill = lensFill,
+                    Stroke = System.Windows.Media.Brushes.White,
+                    StrokeThickness = 6,
+                    StrokeLineJoin = PenLineJoin.Round
+                });
+            }
+            foreach (string glint in new[] { "M 188 196 L 206 176", "M 268 196 L 286 176" })
+            {
+                inner.Children.Add(new Shapes.Path
+                {
+                    Data = Geometry.Parse(glint),
+                    Stroke = System.Windows.Media.Brushes.White,
+                    StrokeThickness = 4,
+                    Opacity = 0.75,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round
+                });
+            }
+
             inner.Children.Add(new Shapes.Path { Data = Geometry.Parse("M 235 220 Q 250 215 265 220 Q 268 235 250 242 Q 232 235 235 220 Z"), Fill = ink });
             inner.Children.Add(new Shapes.Path { Data = Geometry.Parse("M 240 248 Q 250 255 260 248"), Stroke = ink, StrokeThickness = 4 });
 
@@ -517,17 +561,129 @@ namespace Game_launcher
             inner.Children.Add(tag);
 
             // Sichtbarer Bereich der Figur: x 95..405, y 62..466
-            var frame = new Canvas { Width = 310, Height = 404 };
-            frame.Children.Add(inner);
+            var figure = new Canvas { Width = 310, Height = 404 };
+            figure.Children.Add(inner);
 
-            return new Viewbox
+            return BuildViceCard(height, new Viewbox { Stretch = Stretch.Uniform, Child = figure });
+        }
+
+        /// <summary>
+        /// Rahmen um den Pudel wie ein Motiv aus einem Ladebildschirm: weiße Kante, innen ein kleiner
+        /// Sonnenuntergang mit Sonne, Meer und Palmen, oben fünf Fahndungssterne.
+        /// </summary>
+        private FrameworkElement BuildViceCard(double height, FrameworkElement figure)
+        {
+            double width = height * 0.82;
+            double edge = Math.Max(3, height * 0.028);
+            double corner = height * 0.07;
+            double innerW = width - edge * 2, innerH = height - edge * 2;
+
+            var scene = new Grid
             {
+                Width = innerW,
+                Height = innerH,
+                ClipToBounds = true,
+                Clip = new RectangleGeometry(new System.Windows.Rect(0, 0, innerW, innerH), corner * 0.7, corner * 0.7),
+                Background = new LinearGradientBrush(new GradientStopCollection
+                {
+                    new(WColor.FromRgb(0x14, 0x0C, 0x38), 0.0),
+                    new(WColor.FromRgb(0x4A, 0x1F, 0x7A), 0.4),
+                    new(WColor.FromRgb(0xC2, 0x3C, 0x7E), 0.68),
+                    new(WColor.FromRgb(0xFF, 0x8A, 0x66), 0.8)
+                }, 90)
+            };
+
+            // Sonne und Meer
+            double sunSize = innerW * 0.78;
+            scene.Children.Add(new Shapes.Ellipse
+            {
+                Width = sunSize,
+                Height = sunSize,
+                Fill = new LinearGradientBrush(WColor.FromRgb(0xFF, 0xE3, 0x8A), WColor.FromRgb(0xFF, 0x4E, 0x8E), 90),
+                OpacityMask = ViceStripes(),
+                Opacity = 0.9,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, innerH * 0.8 - sunSize * 0.62, 0, 0)
+            });
+            scene.Children.Add(new Shapes.Rectangle
+            {
+                Height = innerH * 0.2,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Fill = new LinearGradientBrush(WColor.FromRgb(0x3E, 0x1F, 0x5E), WColor.FromRgb(0x12, 0x08, 0x26), 90)
+            });
+
+            // Zwei kleine Palmen am Rand
+            var ink = new SolidColorBrush(WColor.FromRgb(0x14, 0x0A, 0x24));
+            var palmL = VicePalm(innerH * 0.7, false, ink);
+            palmL.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+            palmL.VerticalAlignment = VerticalAlignment.Bottom;
+            palmL.Margin = new Thickness(-innerH * 0.2, 0, 0, -4);
+            var palmR = VicePalm(innerH * 0.58, true, ink);
+            palmR.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+            palmR.VerticalAlignment = VerticalAlignment.Bottom;
+            palmR.Margin = new Thickness(0, 0, -innerH * 0.17, -4);
+            scene.Children.Add(palmL);
+            scene.Children.Add(palmR);
+
+            // Der Pudel steht unten im Bild
+            figure.Height = innerH * 0.8;
+            figure.VerticalAlignment = VerticalAlignment.Bottom;
+            figure.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+            figure.Margin = new Thickness(0, 0, 0, -innerH * 0.02);
+            scene.Children.Add(figure);
+
+            // Fünf Fahndungssterne oben
+            var stars = new StackPanel
+            {
+                Orientation = System.Windows.Controls.Orientation.Horizontal,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, innerH * 0.045, 0, 0)
+            };
+            double starSize = innerW * 0.12;
+            for (int i = 0; i < 5; i++)
+            {
+                stars.Children.Add(new Shapes.Path
+                {
+                    Data = ViceStar(starSize / 2),
+                    Fill = System.Windows.Media.Brushes.White,
+                    Stroke = ink,
+                    StrokeThickness = Math.Max(1, starSize * 0.07),
+                    StrokeLineJoin = PenLineJoin.Round,
+                    Width = starSize,
+                    Height = starSize,
+                    Margin = new Thickness(starSize * 0.06, 0, starSize * 0.06, 0)
+                });
+            }
+            scene.Children.Add(stars);
+
+            return new Border
+            {
+                Width = width,
                 Height = height,
-                Width = height * 310 / 404,
-                Stretch = Stretch.Uniform,
-                Child = frame,
+                CornerRadius = new CornerRadius(corner),
+                BorderBrush = System.Windows.Media.Brushes.White,
+                BorderThickness = new Thickness(edge),
+                Background = System.Windows.Media.Brushes.White,
+                Child = scene,
                 Effect = settings.PerformanceMode ? null : new DropShadowEffect { Color = WColor.FromRgb(0xFF, 0x4F, 0x9A), BlurRadius = 40, ShadowDepth = 0, Opacity = 0.85 }
             };
+        }
+
+        /// <summary>Fünfzackiger Stern mit Mittelpunkt (r, r).</summary>
+        private static Geometry ViceStar(double r)
+        {
+            var figure = new PathFigure { IsClosed = true, IsFilled = true };
+            for (int i = 0; i < 10; i++)
+            {
+                double radius = i % 2 == 0 ? r : r * 0.45;
+                double angle = -Math.PI / 2 + i * Math.PI / 5;
+                var p = new WPoint(r + Math.Cos(angle) * radius, r + Math.Sin(angle) * radius);
+                if (i == 0) figure.StartPoint = p;
+                else figure.Segments.Add(new LineSegment(p, true));
+            }
+            return new PathGeometry(new[] { figure });
         }
 
         /// <summary>Waagerechte Lücken in der unteren Hälfte der Sonne, nach unten breiter.</summary>
