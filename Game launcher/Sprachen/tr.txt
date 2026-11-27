@@ -2501,3 +2501,8 @@ bd2be37b || 🔌  Kapat
 29d2e648 || 🌙  Uyku
 0ced9136 || 👤  Oturumu kapat
 7d561e2e || 🔒  Bilgisayarı kilitle
+7725b944 || Jason & Lucia
+2de05b83 || Vice City
+9e670ba9 || Vice City'ye hoş geldin.
+61059167 || Jason & Lucia'yı çağırdın.
+9f04d7cc || Kendi MP3 dosyanı (istersen bir yazı tipini de) JasonLucia klasörüne koy, bir dahaki sefere müzik çalar. Açmak için buraya tıkla.

@@ -184,6 +184,7 @@ namespace Game_launcher
             Dev("🦉 Nachteule", PlayNightOwl);
             Dev("🍇 TraubeMinze-Animation", PlayTraubeMinze);
             Dev("☁ StardiSkyTTV-Animation", PlayStardiSky);
+            Dev("🌴 Jason & Lucia-Animation", PlayJasonLucia);
             Dev("👑 Creator-Ei", PlayCreatorEgg);
             Dev("🏆 Meilenstein 100 h", () => PlayMilestone(100));
             Dev("🏆 Meilenstein 1000 h", () => PlayMilestone(1000));

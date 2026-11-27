@@ -2501,3 +2501,8 @@ bd2be37b || 🔌  Arresta
 29d2e648 || 🌙  Sospendi
 0ced9136 || 👤  Disconnetti
 7d561e2e || 🔒  Blocca il PC
+7725b944 || Jason & Lucia
+2de05b83 || Vice City
+9e670ba9 || Benvenuto a Vice City.
+61059167 || Hai chiamato Jason & Lucia.
+9f04d7cc || Metti un tuo MP3 (e, se vuoi, un font) nella cartella JasonLucia: la prossima volta partirà la musica. Clicca qui per aprirla.

@@ -803,6 +803,7 @@ namespace Game_launcher
             yield return Secret("secret_disco", "🪩", "Disco-Fieber", "Die Party gestartet.");
             yield return Secret("secret_grape", "🍇", "Trauben-Freundschaft", "Du hast die Hommage an TraubeMinze gefunden.");
             yield return Secret("secret_sky", "☁", "Wolkenhirte", "Du hast die clouds von StardiSkyTTV gefunden.");
+            yield return Secret("secret_vice", "🌴", "Vice City", "Du hast Jason & Lucia gerufen.");
             yield return Secret("secret_creator", "👑", "Der Creator", "Du hast den Creator-Namen eingetragen.");
             yield return Secret("secret_owl", "🦉", "Nachteule", "Nach drei Uhr nachts gespielt.");
             yield return Secret("secret_birthday", "🎂", "Geburtstagskind", "Am Jahrestag der Installation gestartet.");
@@ -847,6 +848,11 @@ namespace Game_launcher
                     return true;
                 case "stardiskyttv":
                     PlayStardiSky();
+                    return true;
+                case "jasonlucia":
+                case "jasonundlucia":
+                case "jasonandlucia":
+                    PlayJasonLucia();
                     return true;
                 default:
                     return false;

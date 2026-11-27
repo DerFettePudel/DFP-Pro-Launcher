@@ -2501,3 +2501,8 @@ bd2be37b || 🔌  Afsluiten
 29d2e648 || 🌙  Slaapstand
 0ced9136 || 👤  Afmelden
 7d561e2e || 🔒  Pc vergrendelen
+7725b944 || Jason & Lucia
+2de05b83 || Vice City
+9e670ba9 || Welkom in Vice City.
+61059167 || Je hebt Jason & Lucia geroepen.
+9f04d7cc || Zet je eigen MP3 (en als je wilt een lettertype) in de map JasonLucia, dan speelt er de volgende keer muziek. Klik hier om hem te openen.

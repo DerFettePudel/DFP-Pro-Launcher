@@ -2501,3 +2501,8 @@ bd2be37b || 🔌  시스템 종료
 29d2e648 || 🌙  절전
 0ced9136 || 👤  로그아웃
 7d561e2e || 🔒  PC 잠금
+7725b944 || Jason & Lucia
+2de05b83 || Vice City
+9e670ba9 || Vice City에 오신 것을 환영합니다.
+61059167 || Jason & Lucia를 불렀습니다.
+9f04d7cc || JasonLucia 폴더에 직접 MP3(원하면 글꼴도)를 넣으면 다음부터 음악이 재생됩니다. 열려면 여기를 클릭하세요.
