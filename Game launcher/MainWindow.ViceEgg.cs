@@ -25,6 +25,7 @@ namespace Game_launcher
 
         private static string ViceEggDir => System.IO.Path.Combine(SettingsDir, "JasonLucia");
         private static readonly string[] ViceMusicExtensions = { ".mp3", ".wav", ".m4a", ".wma", ".aac" };
+        private const double ViceMusicStartSeconds = 33;
 
         private EggRun? viceRun;
         private MediaPlayer? viceMusic;
@@ -290,9 +291,20 @@ namespace Game_launcher
             {
                 try
                 {
-                    viceMusic = new MediaPlayer { Volume = 0.7 };
-                    viceMusic.Open(new Uri(musicPath));
-                    viceMusic.Play();
+                    var player = new MediaPlayer { Volume = 0.7 };
+                    viceMusic = player;
+
+                    // Die Musik startet bei Sekunde 33 (bei kürzeren Dateien von vorn).
+                    // Die Position lässt sich erst setzen, wenn die Datei geöffnet ist.
+                    player.MediaOpened += (_, _) =>
+                    {
+                        if (viceMusic != player) return;   // Szene schon vorbei
+                        var start = TimeSpan.FromSeconds(ViceMusicStartSeconds);
+                        if (!player.NaturalDuration.HasTimeSpan || player.NaturalDuration.TimeSpan > start + TimeSpan.FromSeconds(5))
+                            player.Position = start;
+                        player.Play();
+                    };
+                    player.Open(new Uri(musicPath));
                 }
                 catch (Exception ex)
                 {
