@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -219,6 +219,12 @@ namespace Game_launcher
             // ── Logo ──
             var mark = BuildViceWordmark(customFont ?? new System.Windows.Media.FontFamily("Bahnschrift"), Math.Min(width * 0.24, height * 0.36));
             mark.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (mark.DesiredSize.Width > width * 0.88)
+            {
+                double fit = width * 0.88 / mark.DesiredSize.Width;
+                mark.LayoutTransform = new ScaleTransform(fit, fit);
+                mark.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+            }
             var markSize = mark.DesiredSize;
             Canvas.SetLeft(mark, (width - markSize.Width) / 2);
             Canvas.SetTop(mark, height * 0.4 - markSize.Height / 2);
@@ -382,7 +388,7 @@ namespace Game_launcher
             fade.Start();
         }
 
-        /// <summary>Logo im Stil eines Sonnenuntergangs: kleine Zeilen oben links, darunter groß „DFP“ mit Verlauf und weißer Kante.</summary>
+        /// <summary>Logo im Stil eines Sonnenuntergangs: Pudel, groß „DFP“ mit Verlauf und weißer Kante, daneben gestapelt „PRO / LAUNCHER“.</summary>
         private FrameworkElement BuildViceWordmark(System.Windows.Media.FontFamily font, double bigSize)
         {
             double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -413,40 +419,115 @@ namespace Game_launcher
                 Effect = settings.PerformanceMode ? null : new DropShadowEffect { Color = WColor.FromRgb(0xFF, 0x4F, 0x9A), BlurRadius = 48, ShadowDepth = 0, Opacity = 0.9 }
             };
 
-            double small = bigSize * 0.15;
+            // Gelesen von links nach rechts: Pudel · DFP · PRO / LAUNCHER
+            // (die kleinen weißen Zeilen stehen gestapelt und oben bündig wie „Grand Theft Auto“ beim Original)
+            double small = bigSize * 0.2;
             TextBlock Line(string text) => new()
             {
                 Text = text,
                 FontFamily = font,
                 FontWeight = FontWeights.Bold,
                 FontSize = small,
-                LineHeight = small * 0.98,
+                LineHeight = small * 0.95,
                 LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                 Foreground = System.Windows.Media.Brushes.White
             };
 
-            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var words = new StackPanel
+            {
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(bigSize * 0.08, bigSize * 0.02, 0, 0),
+                Effect = settings.PerformanceMode ? null : new DropShadowEffect { Color = WColor.FromRgb(0x2A, 0x0E, 0x4A), BlurRadius = 18, ShadowDepth = 0, Opacity = 0.9 }
+            };
             words.Children.Add(Line("PRO"));
             words.Children.Add(Line("LAUNCHER"));
 
-            var poodle = BrandPoodle();
-            poodle.Width = small * 2.3;
-            poodle.Height = small * 2.3;
-            poodle.Margin = new Thickness(0, 0, small * 0.45, 0);
+            var poodle = BuildVicePoodle(bounds.Height + 12, fill);
+            poodle.VerticalAlignment = VerticalAlignment.Bottom;
+            poodle.Margin = new Thickness(0, 0, bigSize * 0.08, 0);
 
-            var top = new StackPanel
-            {
-                Orientation = System.Windows.Controls.Orientation.Horizontal,
-                Margin = new Thickness(bigSize * 0.04, 0, 0, -small * 0.15),
-                Effect = settings.PerformanceMode ? null : new DropShadowEffect { Color = WColor.FromRgb(0x2A, 0x0E, 0x4A), BlurRadius = 18, ShadowDepth = 0, Opacity = 0.9 }
-            };
-            top.Children.Add(poodle);
-            top.Children.Add(words);
-
-            var mark = new StackPanel();
-            mark.Children.Add(top);
+            var mark = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+            mark.Children.Add(poodle);
             mark.Children.Add(bigPath);
+            mark.Children.Add(words);
             return mark;
+        }
+
+        /// <summary>Der Pudel aus dem Launcher-Logo als Silhouette im selben Stil wie die Buchstaben: Verlauf, weiße Kante, Leuchten.</summary>
+        private FrameworkElement BuildVicePoodle(double height, WBrush fill)
+        {
+            static Geometry U(Geometry a, Geometry b) => Geometry.Combine(a, b, GeometryCombineMode.Union, null);
+            static EllipseGeometry E(double x, double y, double w, double h) => new(new System.Windows.Rect(x, y, w, h));
+
+            // Formen aus DfpLogo (MainWindow.xaml), Koordinaten 0..500
+            Geometry shape = Geometry.Parse("M 140 460 C 140 380, 200 350, 250 350 C 300 350, 360 380, 360 460 Z");
+            shape = U(shape, Geometry.Parse("M 130 180 C 100 200, 110 320, 160 310 C 190 300, 180 220, 160 180 Z"));
+            shape = U(shape, Geometry.Parse("M 370 180 C 400 200, 390 320, 340 310 C 310 300, 320 220, 340 180 Z"));
+            shape = U(shape, E(165, 115, 170, 170));
+            shape = U(shape, E(185, 70, 130, 90));
+            shape = U(shape, E(180, 95, 80, 60));
+            shape = U(shape, E(240, 95, 80, 60));
+            shape = U(shape, new RectangleGeometry(new System.Windows.Rect(222, 270, 56, 90)));
+
+            var ink = new SolidColorBrush(WColor.FromRgb(0x2A, 0x0E, 0x4A));
+            var inner = new Canvas { Width = 500, Height = 500, RenderTransform = new TranslateTransform(-95, -62) };
+
+            inner.Children.Add(new Shapes.Path
+            {
+                Data = shape,
+                Fill = fill,
+                Stroke = System.Windows.Media.Brushes.White,
+                StrokeThickness = 9,
+                StrokeLineJoin = PenLineJoin.Round
+            });
+
+            void Dot(double x, double y, double w, double h) => inner.Children.Add(new Shapes.Path { Data = E(x, y, w, h), Fill = ink });
+            Dot(200, 175, 20, 20);
+            Dot(280, 175, 20, 20);
+            inner.Children.Add(new Shapes.Path { Data = Geometry.Parse("M 235 220 Q 250 215 265 220 Q 268 235 250 242 Q 232 235 235 220 Z"), Fill = ink });
+            inner.Children.Add(new Shapes.Path { Data = Geometry.Parse("M 240 248 Q 250 255 260 248"), Stroke = ink, StrokeThickness = 4 });
+
+            // Halsband und Marke in Weiß
+            inner.Children.Add(new Shapes.Path
+            {
+                Data = Geometry.Parse("M 165 340 Q 250 410 335 340"),
+                Stroke = System.Windows.Media.Brushes.White,
+                StrokeThickness = 14,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round
+            });
+            var tag = new Border
+            {
+                Width = 93,
+                Height = 58,
+                CornerRadius = new CornerRadius(10),
+                Background = System.Windows.Media.Brushes.White,
+                Child = new TextBlock
+                {
+                    Text = "DFP",
+                    FontFamily = new System.Windows.Media.FontFamily("Arial Black"),
+                    FontSize = 30,
+                    Foreground = ink,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+            Canvas.SetLeft(tag, 203.5);
+            Canvas.SetTop(tag, 358.5);
+            inner.Children.Add(tag);
+
+            // Sichtbarer Bereich der Figur: x 95..405, y 62..466
+            var frame = new Canvas { Width = 310, Height = 404 };
+            frame.Children.Add(inner);
+
+            return new Viewbox
+            {
+                Height = height,
+                Width = height * 310 / 404,
+                Stretch = Stretch.Uniform,
+                Child = frame,
+                Effect = settings.PerformanceMode ? null : new DropShadowEffect { Color = WColor.FromRgb(0xFF, 0x4F, 0x9A), BlurRadius = 40, ShadowDepth = 0, Opacity = 0.85 }
+            };
         }
 
         /// <summary>Waagerechte Lücken in der unteren Hälfte der Sonne, nach unten breiter.</summary>
