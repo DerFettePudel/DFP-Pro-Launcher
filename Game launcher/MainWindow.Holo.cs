@@ -815,18 +815,35 @@ namespace Game_launcher
                 Grid.SetColumnSpan(right, narrow ? 2 : 1);
             }
             Arrange(0);
-            grid.SizeChanged += (s, e) => { if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) Arrange(e.NewSize.Width); };
+            var settle = WidthSettler();
+            grid.SizeChanged += (s, e) => { if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1 && settle(e.NewSize.Width)) Arrange(e.NewSize.Width); };
             return grid;
         }
 
         /// <summary>Kacheln füllen die ganze Breite: so viele Spalten wie passen, alle gleich breit.</summary>
         private static void HoloFitWrap(WrapPanel wrap, double minItemWidth)
         {
+            // Wackel-Schutz: Liegt der Inhalt genau an der Grenze zur Bildlaufleiste, schaltet die Leiste sonst endlos
+            // an und aus (Leiste an → Karten schmaler und niedriger → Leiste aus → Karten breiter → …). WPF bricht die
+            // Schleife irgendwann ab, und die Reihen bleiben übereinandergeschoben. Darum: Wird es nur um etwa eine
+            // Leistenbreite breiter, bleiben die Karten, wie sie sind (sie passen ja noch).
+            double settledWidth = double.NaN;
+            double tolerance = SystemParameters.VerticalScrollBarWidth + 6;
             wrap.SizeChanged += (s, e) =>
             {
-                if (e.NewSize.Width <= 0) return;
-                int columns = Math.Max(1, (int)(e.NewSize.Width / minItemWidth));
-                double item = Math.Floor(e.NewSize.Width / columns);
+                double width = e.NewSize.Width;
+                if (width <= 0) return;
+                int columns = Math.Max(1, (int)(width / minItemWidth));
+                double item = Math.Floor(width / columns);
+
+                if (!double.IsNaN(wrap.ItemWidth) && !double.IsNaN(settledWidth))
+                {
+                    int current = Math.Max(1, (int)(settledWidth / wrap.ItemWidth + 0.01));
+                    bool stillFits = wrap.ItemWidth * current <= width + 0.5;
+                    if (width > settledWidth && width - settledWidth <= tolerance && stillFits) return;
+                }
+
+                settledWidth = width;
                 // ItemWidth ist anfangs NaN: ein Vergleich damit ist immer falsch, darum eigens prüfen
                 if (double.IsNaN(wrap.ItemWidth) || Math.Abs(wrap.ItemWidth - item) > 0.5) wrap.ItemWidth = item;
             };
@@ -894,13 +911,30 @@ namespace Game_launcher
             return row;
         }
 
+        /// <summary>
+        /// Wackel-Schutz für Layouts, die sich nach der Breite richten: true = neu anordnen. Wird es nur um etwa eine
+        /// Bildlaufleisten-Breite breiter, bleibt alles, wie es ist (sonst kann die Leiste endlos an- und ausgehen).
+        /// </summary>
+        private static Func<double, bool> WidthSettler()
+        {
+            double settled = double.NaN;
+            double tolerance = SystemParameters.VerticalScrollBarWidth + 6;
+            return width =>
+            {
+                if (!double.IsNaN(settled) && width > settled && width - settled <= tolerance) return false;
+                settled = width;
+                return true;
+            };
+        }
+
         /// <summary>Raster gleich breiter Karten: so viele Spalten, wie bei der Mindestbreite passen.</summary>
         private static System.Windows.Controls.Primitives.UniformGrid HoloCardGrid(double minWidth)
         {
             var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, VerticalAlignment = System.Windows.VerticalAlignment.Top };
+            var settle = WidthSettler();
             grid.SizeChanged += (s, e) =>
             {
-                if (e.NewSize.Width <= 0) return;
+                if (e.NewSize.Width <= 0 || !settle(e.NewSize.Width)) return;
                 int columns = Math.Max(1, (int)(e.NewSize.Width / minWidth));
                 if (grid.Columns != columns) grid.Columns = columns;
             };

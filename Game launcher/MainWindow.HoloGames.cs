@@ -136,8 +136,10 @@ namespace Game_launcher
             layout.Children.Add(right);
 
             // Schmales Fenster: Schiene über dem Raster
+            var settle = WidthSettler();
             layout.SizeChanged += (s, e) =>
             {
+                if (!settle(e.NewSize.Width)) return;
                 bool narrow = e.NewSize.Width < 900;
                 layout.ColumnDefinitions[0].Width = narrow ? new GridLength(0) : new GridLength(250);
                 Grid.SetColumn(rail, 0);
