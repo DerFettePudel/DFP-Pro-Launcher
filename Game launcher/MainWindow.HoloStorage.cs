@@ -22,6 +22,7 @@ namespace Game_launcher
             var page = new StackPanel();
             page.Children.Add(HoloHeader(Loc.T("Speicher"), Loc.T("Speicher"), Loc.T("Belegung deiner Laufwerke und der Platzbedarf deiner Spiele."),
                 HoloButton("Platz schaffen", () => ShowSpaceAssistant(), true, ""),
+                HoloButton("Aufräumen", () => ShowCleanupAssistant(), false, "\uE74D"),
                 HoloButton(sizeScanRunning ? "Wird gemessen ..." : "Größen messen", () => { StartGameSizeScan(true); RefreshHoloPage(); }, false, "")));
 
             // Streamer-Modus „Pfade verbergen“: Laufwerke und Spielgrößen werden in Thema 1 ebenfalls abgedeckt

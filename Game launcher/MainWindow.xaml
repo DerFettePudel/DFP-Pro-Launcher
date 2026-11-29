@@ -1919,6 +1919,8 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                         <Button Content="🧹  Platz schaffen" Margin="0,0,10,0" Click="BtnSpaceAssistant_Click"
                                             ToolTip="Zeigt die größten und am längsten nicht gespielten Spiele und deinstalliert die markierten."/>
+                                        <Button Content="✨  Aufräumen" Margin="0,0,10,0" Click="BtnCleanupAssistant_Click"
+                                            ToolTip="Findet doppelt installierte Spiele, Reste deinstallierter Spiele, überflüssige Installer-Dateien und Launcher-Caches."/>
                                         <Button x:Name="BtnCalcGameSizes" Content="Berechnen"
                                             Background="{DynamicResource AccentBrush}" Click="BtnCalcGameSizes_Click"/>
                                     </StackPanel>

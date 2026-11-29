@@ -1017,6 +1017,15 @@ namespace Game_launcher
                     .Select(s => $"{s}: {(counts.TryGetValue(s, out int c) ? c : 0)} · exe {(LauncherExePath(s) != null ? "gefunden" : "–")}")), "Entwickler");
             });
             dev("🧹 Platz schaffen öffnen", () => ShowSpaceAssistant());
+            dev("✨ Aufräumen öffnen", () => ShowCleanupAssistant());
+            dev("✨ Nach-dem-Spiel-Aufräumen jetzt (Test)", () =>
+            {
+                var running = RunningLauncherNames();
+                Msg("Laufende Launcher: " + (running.Count > 0 ? string.Join(", ", running) : "keine") +
+                    "\n\nDer Test tut so, als hätte vorher keiner davon gelaufen: Sie werden in 30 s geschlossen.", "Entwickler");
+                launchersBeforeGame = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                ScheduleAfterGameCleanup();
+            });
             dev("🛠 Reparieren: erstes Steam-Spiel", () =>
             {
                 var game = allGames.FirstOrDefault(g => g.Source == "Steam");
