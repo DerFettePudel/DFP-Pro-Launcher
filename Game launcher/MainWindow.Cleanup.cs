@@ -255,7 +255,7 @@ namespace Game_launcher
 
         private static readonly HashSet<string> LibraryNoise = new(StringComparer.OrdinalIgnoreCase)
         {
-            "Launcher", "DirectXRedist", "EpicOnlineServices", "Epic Online Services", "Steamworks Shared", "GameSave", "Ubisoft Game Launcher",
+            "Launcher", "DirectXRedist", "EpicOnlineServices", "Epic Online Services", "Steamworks Shared", "Steam Controller Configs", "SteamVR", "GameSave", "Ubisoft Game Launcher",
             "_CommonRedist", "CommonRedist", "Redist", "Logs", "Cache", "Temp", "Downloads", "$RECYCLE.BIN", "System Volume Information"
         };
 
@@ -406,7 +406,18 @@ namespace Game_launcher
                 delete.IsEnabled = false;
                 summary.Text = Loc.T("Wird gelöscht ...");
                 var protectedDirs = allGames.Select(g => g.InstallDir).Where(d => !string.IsNullOrEmpty(d)).ToList();
-                var (freed, failed) = await Task.Run(() => DeleteCleanupItems(chosen, protectedDirs));
+                // Eigener STA-Thread: Der Papierkorb (Shell) kann Fehlerdialoge zeigen, das geht nicht vom Thread-Pool aus
+                var done = new TaskCompletionSource<(long, int)>();
+                var worker = new System.Threading.Thread(() =>
+                {
+                    try { done.SetResult(DeleteCleanupItems(chosen, protectedDirs)); }
+                    catch (Exception ex) { done.SetException(ex); }
+                }) { IsBackground = true, Name = "DFP-Aufraeumen" };
+                worker.SetApartmentState(System.Threading.ApartmentState.STA);
+                worker.Start();
+                long freed; int failed;
+                try { (freed, failed) = await done.Task; }
+                catch { (freed, failed) = (0, chosen.Count); }
                 items.RemoveAll(i => chosen.Contains(i) && !Directory.Exists(i.Path));
                 TabLabels();
                 Rebuild();
@@ -532,6 +543,7 @@ namespace Game_launcher
 
             // 1) Steam: Ordner in steamapps\common ohne Manifest, Workshop-Inhalte und abgebrochene Downloads
             var steamSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var allSteamIds = AllSteamAppIds();
             foreach (string library in SteamLibraryFolders())
             {
                 var installDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -565,14 +577,14 @@ namespace Game_launcher
                 foreach (string dir in SafeDirs(System.IO.Path.Combine(library, "workshop", "content")))
                 {
                     string id = System.IO.Path.GetFileName(dir);
-                    if (appIds.Contains(id) || ModifiedRecently(dir)) continue;
+                    if (allSteamIds.Contains(id) || ModifiedRecently(dir)) continue;
                     AddDirItem(items, dir, Loc.T($"Workshop-Inhalte (App {id})"), Loc.T("Steam: Spiel nicht mehr installiert"), true);
                 }
 
                 foreach (string dir in SafeDirs(System.IO.Path.Combine(library, "downloading")))
                 {
                     string id = System.IO.Path.GetFileName(dir);
-                    if (appIds.Contains(id) || ModifiedRecently(dir)) continue;
+                    if (allSteamIds.Contains(id) || ModifiedRecently(dir)) continue;
                     AddDirItem(items, dir, Loc.T($"Abgebrochener Download (App {id})"), "Steam", true);
                 }
             }
@@ -615,11 +627,11 @@ namespace Game_launcher
                 }
             }
 
-            // 3) Eigene Spiele / Gespeicherte Spiele: Ordner ohne passendes installiertes Spiel (Spielstände!)
+            // 3) Eigene Spiele: Ordner ohne passendes installiertes Spiel (Spielstände!). „Gespeicherte Spiele“ bewusst nicht:
+            //    Dort heißen die Ordner oft nach dem Hersteller (CD Projekt Red = Cyberpunk), das lässt sich nicht sicher zuordnen.
             var keys = games.Select(g => DuplicateKey(g.Name)).Where(k => k.Length > 2).ToList();
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string saved = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Saved Games");
-            foreach (string parent in new[] { System.IO.Path.Combine(docs, "My Games"), saved })
+            foreach (string parent in new[] { System.IO.Path.Combine(docs, "My Games") })
             {
                 foreach (string dir in SafeDirs(parent))
                 {
@@ -643,6 +655,14 @@ namespace Game_launcher
 
             return items;
         }
+
+        /// <summary>App-IDs aller installierten Steam-Spiele über alle Bibliotheken.</summary>
+        private static HashSet<string> AllSteamAppIds()
+            => SteamLibraryFolders()
+                .SelectMany(library => SafeFiles(library, "appmanifest_*.acf"))
+                .Select(f => Regex.Match(System.IO.Path.GetFileName(f), @"appmanifest_(\d+)\.acf"))
+                .Where(m => m.Success).Select(m => m.Groups[1].Value)
+                .ToHashSet();
 
         private static void AddDirItem(List<TidyItem> items, string dir, string title, string detail, bool preChecked, string warning = "")
         {
@@ -706,7 +726,7 @@ namespace Game_launcher
         private static readonly HashSet<string> RedistFolderNames = new(StringComparer.OrdinalIgnoreCase)
         {
             "_CommonRedist", "CommonRedist", "_Redist", "Redist", "Redists", "Redistributable", "Redistributables", "DirectX", "DirectXRedist",
-            "DXRedist", "DXSETUP", "vcredist", "VCRedist", "vc_redist", "Prerequisites", "Prereqs", "_Prereqs", "Support"
+            "DXRedist", "DXSETUP", "vcredist", "VCRedist", "vc_redist", "Prerequisites", "Prereqs", "_Prereqs"
         };
 
         private static readonly Regex RedistFile = new(@"(vc_?redist|vcredist|dxsetup|dxwebsetup|directx|dotnet|ndp\d|netfx|oalinst|physx|prereq|ue\d?prereq|vc_?runtime|windowsdesktop-runtime|xnafx|xna ?framework|msvc|vs_?redist|_redist)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -720,6 +740,8 @@ namespace Game_launcher
             {
                 // Xbox-Ordner sind von Windows geschützt; laufende Spiele nicht anfassen
                 if (game.Source == "Xbox" || game.InstallDir.Length < 4 || running.Contains(game.InstallDir) || !Directory.Exists(game.InstallDir)) continue;
+                // Verwaltet Steam selbst (würde es sofort neu laden)
+                if (System.IO.Path.GetFileName(game.InstallDir.TrimEnd('\\')).Equals("Steamworks Shared", StringComparison.OrdinalIgnoreCase)) continue;
                 if (!seen.Add(game.InstallDir)) continue;
 
                 foreach (string dir in FindRedistFolders(game.InstallDir, 0))
@@ -757,12 +779,17 @@ namespace Game_launcher
             {
                 var files = Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Take(400).ToList();
                 if (files.Count == 0) return false;
-                bool installer = files.Any(f =>
-                {
-                    string ext = System.IO.Path.GetExtension(f).ToLowerInvariant();
-                    return (ext is ".exe" or ".msi" or ".cab") && RedistFile.IsMatch(System.IO.Path.GetFileName(f) + "|" + f.Substring(dir.Length));
-                });
-                if (!installer) return false;
+                bool Known(string f) => RedistFile.IsMatch(f.Substring(dir.Length));   // Name oder Unterordner verrät den Installer
+
+                // Jedes Programm darin muss ein bekannter Installer sein (sonst könnte das Spiel etwas davon brauchen)
+                var programs = files.Where(f => System.IO.Path.GetExtension(f).ToLowerInvariant() is ".exe" or ".msi").ToList();
+                if (programs.Count == 0 || !programs.All(Known)) return false;
+
+                // DLLs nur, wenn sie zu einem Installer gehören (DirectX: dsetup*.dll)
+                if (files.Any(f => System.IO.Path.GetExtension(f).Equals(".dll", StringComparison.OrdinalIgnoreCase)
+                                   && !System.IO.Path.GetFileName(f).StartsWith("dsetup", StringComparison.OrdinalIgnoreCase) && !Known(f)))
+                    return false;
+
                 string[] gameData = { ".pak", ".utoc", ".ucas", ".bundle", ".assets", ".resource", ".ba2", ".bsa", ".vpk", ".forge", ".rpf", ".wad", ".pck", ".sav" };
                 return !files.Any(f => gameData.Contains(System.IO.Path.GetExtension(f).ToLowerInvariant()));
             }
@@ -807,8 +834,12 @@ namespace Game_launcher
                     foreach (string sub in SafeDirs(dir))
                     {
                         string name = System.IO.Path.GetFileName(sub);
-                        if (name is "Cache" or "cache" or "Code Cache" or "GPUCache" or "BrowserCache" or "webcache" or "httpcache" or "DawnCache" or "GrShaderCache" or "ShaderCache"
-                            || name.StartsWith("webcache_", StringComparison.OrdinalIgnoreCase))
+                        // Nur eindeutige Chromium/CEF-Cache-Ordner. Ein bloßes „Cache“ nur, wenn daneben typische
+                        // Chromium-Ordner liegen (bei Ubisoft steckt in „cache“ z. B. auch die Lizenz-Liste)
+                        bool chromiumCache = name is "Code Cache" or "GPUCache" or "BrowserCache" or "httpcache" or "DawnCache" or "DawnGraphiteCache" or "DawnWebGPUCache" or "GrShaderCache"
+                            || name.StartsWith("webcache", StringComparison.OrdinalIgnoreCase)
+                            || (name == "Cache" && (Directory.Exists(System.IO.Path.Combine(dir, "Code Cache")) || Directory.Exists(System.IO.Path.Combine(dir, "GPUCache"))));
+                        if (chromiumCache)
                         {
                             Add(launcher, Loc.T("Browser-Cache"), sub);
                         }
@@ -830,10 +861,9 @@ namespace Game_launcher
                 Add("Steam", Loc.T("Absturzberichte"), System.IO.Path.Combine(steam, "dumps"), false);
                 AddBrowserCaches("Steam", System.IO.Path.Combine(local, "Steam", "htmlcache"));
 
+                var ids = AllSteamAppIds();
                 foreach (string library in SteamLibraryFolders())
                 {
-                    var ids = SafeFiles(library, "appmanifest_*.acf")
-                        .Select(f => Regex.Match(System.IO.Path.GetFileName(f), @"appmanifest_(\d+)\.acf")).Where(m => m.Success).Select(m => m.Groups[1].Value).ToHashSet();
                     long orphanBytes = 0;
                     foreach (string dir in SafeDirs(System.IO.Path.Combine(library, "shadercache")))
                     {
@@ -858,6 +888,7 @@ namespace Game_launcher
             // Übrige Launcher: nur Browser-Caches (füllen sich von selbst wieder)
             AddBrowserCaches("EA app", System.IO.Path.Combine(local, "Electronic Arts", "EA Desktop"));
             AddBrowserCaches("Ubisoft Connect", System.IO.Path.Combine(local, "Ubisoft Game Launcher"));
+            Add("Ubisoft Connect", Loc.T("Web-Cache"), System.IO.Path.Combine(local, "Ubisoft Game Launcher", "cache", "http2"));   // nur http2, nicht Lizenzen/Einstellungen
             AddBrowserCaches("Battle.net", System.IO.Path.Combine(local, "Battle.net"));
             AddBrowserCaches("Battle.net", System.IO.Path.Combine(roaming, "Battle.net"));
             AddBrowserCaches("GOG Galaxy", System.IO.Path.Combine(common, "GOG.com", "Galaxy", "webcache"));
@@ -866,8 +897,9 @@ namespace Game_launcher
             AddBrowserCaches("Amazon Games", System.IO.Path.Combine(local, "Amazon Games"));
             AddBrowserCaches("Riot Client", System.IO.Path.Combine(local, "Riot Games", "Riot Client"));
 
-            // Doppelte (z. B. GOG webcache zweimal gefunden) entfernen
-            return items.GroupBy(i => i.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            // Doppelte und verschachtelte Funde entfernen (z. B. Ubisoft http2 und http2\Default\Cache): sonst zählt die Größe doppelt
+            var unique = items.GroupBy(i => i.Path.TrimEnd('\\'), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            return unique.Where(i => !unique.Any(o => o != i && i.Path.StartsWith(o.Path.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))).ToList();
         }
 
         // ─────────── Löschen ───────────
@@ -897,6 +929,8 @@ namespace Game_launcher
                 {
                     if (item.Recycle)
                     {
+                        // Zu groß für den Papierkorb löscht Windows ohne Rückfrage endgültig: Spielstand-Ordner dann lieber nicht
+                        if (item.Bytes > 2L * 1024 * 1024 * 1024) { failed++; continue; }
                         Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(path, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
                     }
                     else
