@@ -24,7 +24,9 @@ namespace Game_launcher
         [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
         internal static extern int SHEmptyRecycleBin(IntPtr hwnd, string? pszRootPath, uint dwFlags);
 
-        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Pack = 1)]
+        // Ohne Pack = 1: Die 1-Byte-Packung gilt in Windows nur für 32 Bit. Bei 64 Bit ist die Struktur 24 Byte groß,
+        // mit Pack = 1 (20 Byte) antwortete Windows immer mit E_INVALIDARG und der Papierkorb galt als leer.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
         internal struct ShQueryRbInfo
         {
             public int cbSize;

@@ -1634,12 +1634,17 @@ namespace Game_launcher
             // gelegentlich den Speicher beschädigt (Absturz 0xC0000374 in dinput.dll). Darum nur suchen, wenn überhaupt
             // ein Gamepad ohne XInput angeschlossen ist, und höchstens alle 2 Sekunden.
             long now = Environment.TickCount64;
-            if (now - winMmLastScan < 2000 || !NonXInputGamepadPresent())
+            if (now - winMmLastScan < 2000)
             {
                 padThreadDescription = string.Empty;
                 return false;
             }
-            winMmLastScan = now;
+            winMmLastScan = now;   // auch die Raw-Input-Prüfung nur alle 2 s
+            if (!NonXInputGamepadPresent())
+            {
+                padThreadDescription = string.Empty;
+                return false;
+            }
 
             for (uint id = 0; id < count; id++)
             {

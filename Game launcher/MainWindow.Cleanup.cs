@@ -149,8 +149,15 @@ namespace Game_launcher
         private static List<string> KillGameHelpers(List<string> installDirs)
         {
             var killed = new List<string>();
-            if (installDirs.Count == 0) return killed;
-            var prefixes = installDirs.Select(d => d.TrimEnd('\\', '/') + "\\").ToList();
+            // Nur echte Spielordner: kein Laufwerk und keine Sammelordner wie „Programme“ (sonst träfe es fremde Programme)
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles).TrimEnd('\\');
+            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86).TrimEnd('\\');
+            var prefixes = installDirs
+                .Select(d => d.TrimEnd('\\', '/'))
+                .Where(d => d.Length > 3 && System.IO.Path.GetPathRoot(d)?.TrimEnd('\\') != d
+                            && !d.Equals(pf, StringComparison.OrdinalIgnoreCase) && !d.Equals(pf86, StringComparison.OrdinalIgnoreCase))
+                .Select(d => d + "\\").ToList();
+            if (prefixes.Count == 0) return killed;
 
             foreach (var process in Process.GetProcesses())
             {

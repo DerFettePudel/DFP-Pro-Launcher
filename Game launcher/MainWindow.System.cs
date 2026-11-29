@@ -2741,14 +2741,19 @@ namespace Game_launcher
             // Die Shell-Symbole brauchen einen Thread mit STA-Modus
             var thread = new System.Threading.Thread(() =>
             {
-                foreach (var app in apps)
+                // Eigener Thread: Ein Fehler hier würde ungefangen den ganzen Launcher beenden
+                try
                 {
-                    if (app.Icon != null) continue;
+                    foreach (var app in apps.ToList())
+                    {
+                        if (app.Icon != null) continue;
 
-                    string parsing = app.AppId.Length > 0 ? "shell:AppsFolder\\" + app.AppId : app.ExePath;
-                    app.Icon = ShellImage(parsing, size)
-                               ?? (app.ExePath.Length > 0 ? ExtractIcon(app.ExePath) : null);
+                        string parsing = app.AppId.Length > 0 ? "shell:AppsFolder\\" + app.AppId : app.ExePath;
+                        app.Icon = ShellImage(parsing, size)
+                                   ?? (app.ExePath.Length > 0 ? ExtractIcon(app.ExePath) : null);
+                    }
                 }
+                catch { }
             })
             { IsBackground = true };
 
