@@ -732,6 +732,7 @@ namespace Game_launcher
         {
             if (!ConfirmBeforeLaunch(game)) return;
 
+            NoteLaunchersBeforeGame(true);
             PlayLaunchSound();
             ApplyGameDisplay(game);
             try
@@ -2341,7 +2342,8 @@ namespace Game_launcher
             if (!string.IsNullOrEmpty(game.InstallDir))
             {
                 string prefix = game.InstallDir.TrimEnd('\\', '/') + "\\";
-                return runningPaths.Any(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+                // Hängende Absturz-Melder (UnityCrashHandler & Co.) zählen nicht als „Spiel läuft“
+                return runningPaths.Any(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !IsGameHelperProcess(p));
             }
 
             return !string.IsNullOrEmpty(game.ExecutablePath)
@@ -2397,6 +2399,7 @@ namespace Game_launcher
                         if (game.Status == "backlog") game.Status = "playing";
                         if (ProfileWanted(game) && activeSessions.Count == 1) _ = ActivateGamingProfileAsync();
                         if (activeSessions.Count == 1) OnProfileGameStarted();
+                        if (activeSessions.Count == 1) NoteLaunchersBeforeGame(false);
                         if (activeSessions.Count == 1 && CloseAppsWanted(game)) _ = CloseConfiguredAppsAsync(true);
                     }
 
@@ -2482,6 +2485,7 @@ namespace Game_launcher
             DiscordSessionEnded(game);
             if (finished)
             {
+                gamesEndedForCleanup.Add(game);
                 RunRoutinesFor("gameend", game);
                 if (settings.AutoBackupSaves && !string.IsNullOrEmpty(game.SavePath)) _ = BackupSavesAsync(game, true);
             }

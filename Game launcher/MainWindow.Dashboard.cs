@@ -570,6 +570,33 @@ namespace Game_launcher
             }
             content.Children.Add(texts);
 
+            // ✕ oben rechts: Meldung sofort wegklicken (ohne die Klick-Aktion der Meldung auszulösen)
+            content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var closeGlyph = new TextBlock
+            {
+                Text = "✕",
+                FontSize = 12,
+                Foreground = BrushSubtle,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = System.Windows.VerticalAlignment.Center
+            };
+            var closeButton = new Border
+            {
+                Width = 24,
+                Height = 24,
+                CornerRadius = new CornerRadius(12),
+                Background = System.Windows.Media.Brushes.Transparent,
+                VerticalAlignment = System.Windows.VerticalAlignment.Top,
+                Margin = new Thickness(10, -4, -8, 0),
+                Cursor = System.Windows.Input.Cursors.Hand,
+                ToolTip = Loc.T("Meldung schließen"),
+                Child = closeGlyph
+            };
+            closeButton.MouseEnter += (s, e) => { closeButton.Background = MakeBrush("#33FFFFFF"); closeGlyph.Foreground = System.Windows.Media.Brushes.White; };
+            closeButton.MouseLeave += (s, e) => { closeButton.Background = System.Windows.Media.Brushes.Transparent; closeGlyph.Foreground = BrushSubtle; };
+            Grid.SetColumn(closeButton, 2);
+            content.Children.Add(closeButton);
+
             var slide = new TranslateTransform(60, 0);
             var toast = new Border
             {
@@ -600,13 +627,22 @@ namespace Game_launcher
                 toast.BeginAnimation(UIElement.OpacityProperty, fade);
             }
 
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+
+            closeButton.MouseLeftButtonUp += (s, e) =>
+            {
+                e.Handled = true;
+                timer.Stop();
+                Dismiss();
+            };
+
             toast.MouseLeftButtonUp += (s, e) =>
             {
+                timer.Stop();
                 onClick?.Invoke();
                 Dismiss();
             };
 
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
             timer.Tick += (s, e) =>
             {
                 timer.Stop();

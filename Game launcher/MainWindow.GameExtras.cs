@@ -18,6 +18,8 @@ namespace Game_launcher
         private void ReadGameExtrasSettings()
         {
             settings.CloseCompanionsAfterGame = ChkCloseCompanions.IsChecked == true;
+            settings.CloseLaunchersAfterGame = ChkCloseLaunchers.IsChecked == true;
+            settings.KillGameHelpersAfterGame = ChkKillGameHelpers.IsChecked == true;
             settings.DashboardCoverTint = ChkCoverTint.IsChecked == true;
 
             bool presenceBefore = settings.DiscordPresence;
@@ -28,6 +30,8 @@ namespace Game_launcher
         private void PopulateGameExtrasSettings()
         {
             ChkCloseCompanions.IsChecked = settings.CloseCompanionsAfterGame;
+            ChkCloseLaunchers.IsChecked = settings.CloseLaunchersAfterGame;
+            ChkKillGameHelpers.IsChecked = settings.KillGameHelpersAfterGame;
             ChkCoverTint.IsChecked = settings.DashboardCoverTint;
             ChkDiscordPresence.IsChecked = settings.DiscordPresence;
             DiscordPresenceRow.Visibility = DiscordApplicationId.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -178,6 +182,7 @@ namespace Game_launcher
         private void OnAllGamesEnded()
         {
             CloseStartedCompanions();
+            ScheduleAfterGameCleanup();
             RestoreGameDisplay();
             InvalidateSteamProgress();
         }

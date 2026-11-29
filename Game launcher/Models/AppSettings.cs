@@ -116,6 +116,8 @@ namespace Game_launcher
         public int BackupCount { get; set; }
         public List<string> DefaultCompanions { get; set; } = new();
         public bool CloseCompanionsAfterGame { get; set; }
+        public bool CloseLaunchersAfterGame { get; set; } = true;   // Fremd-Launcher, die erst fürs Spiel aufgegangen sind, danach schließen
+        public bool KillGameHelpersAfterGame { get; set; } = true;  // hängende Absturz-Melder aus dem Spielordner beenden
         public bool DashboardCoverTint { get; set; } = true;
         public bool DisplayChangedByLauncher { get; set; }   // falls der Launcher abstürzt: beim nächsten Start zurückstellen
         public int HdrRestore { get; set; } = -1;            // -1 nichts, 0 HDR war aus, 1 HDR war an
