@@ -2506,3 +2506,42 @@ bd2be37b || 🔌  Kapat
 9e670ba9 || Vice City'ye hoş geldin.
 61059167 || Jason & Lucia'yı çağırdın.
 9f04d7cc || Kendi MP3 dosyanı (istersen bir yazı tipini de) JasonLucia klasörüne koy, bir dahaki sefere müzik çalar. Açmak için buraya tıkla.
+92b369bb || Bildirimi kapat
+161ca7f4 || ✨  Temizle
+51a362f7 || İki kez kurulmuş oyunları, kaldırılan oyunların kalıntılarını, gereksiz kurulum dosyalarını ve başlatıcı önbelleklerini bulur.
+d0a7d1e9 || Oyundan sonra diğer başlatıcıları kapat
+ef4502de || EA app, Ubisoft Connect, Battle.net vb. arka planda çalışmaya devam etmesin diye oyundan 30 saniye sonra kapatılır. Yalnızca oyun için açılanlar ve asla indirme sırasında değil.
+d24795a9 || Oyundan sonra takılı kalan işlemleri sonlandır
+f72f4fe9 || UnityCrashHandler veya CrashReportClient gibi çökme bildiricileri bazen oyundan sonra açık kalır. Başlatıcı bunları sonlandırır. Hile önleme programlarına asla dokunulmaz.
+a3e58661 || Kapatılanlar:
+a1fc8ab1 || {0} takılı işlem sonlandırıldı
+32978d86 || Oyundan sonra temizlendi
+02c16b17 || 🗑  Seçilenleri sil
+00022d43 || Birden fazla başlatıcıyla iki kez kurduğun oyunlar. Genelde tek sürüm yeterlidir – diğerini buradan kaldırabilirsin.
+28759f32 || Artık kurulu olmayan oyunların klasörleri. Kesin bulgular zaten işaretli. "My Games" klasörleri kayıt dosyaları içerebilir: geri dönüşüm kutusuna gider.
+a48a19ba || Oyunların beraberinde getirdiği ve kurulumdan sonra artık gerekmeyen kurulum dosyaları (DirectX, Visual C++ vb.). Bir şey eksik kalırsa başlatıcıdaki "Dosyaları doğrula" geri getirir.
+2042eff9 || Başlatıcı önbellekleri (tarayıcı önbelleği, eski indirme verileri, kaldırılan oyunların gölgelendiricileri). Gerektiğinde kendiliğinden yeniden dolar.
+5c9f3926 || Yinelenen oyun bulunamadı.
+af239667 || Hiçbir şey bulunamadı – burası zaten temiz.
+2537edf8 || Yinelenen oyunlar
+1fa3f596 || Kalıntılar
+75d2535e || Kurulum dosyaları
+bf1f5067 || Başlatıcı önbellekleri
+be8d56ee || {0} öğe silinsin mi?
+bfbdb73f || Kayıt dosyası içerebilecek klasörler geri dönüşüm kutusuna gider.
+fa735f4f || Siliniyor ...
+0d0d7cb2 || {0} klasör silinemedi (kullanımda veya korumalı).
+688a9a72 || Bu sürümü kaldır
+c74e0305 || Steam: oyun artık kurulu değil
+7715ba51 || Atölye içeriği (uygulama {0})
+b66cd607 || Yarıda kalan indirme (uygulama {0})
+fae068b0 || kurulu hiçbir oyuna ait değil
+f84d3166 || Tam emin değiliz – bu klasöre hâlâ ihtiyacın olup olmadığını kontrol et.
+06f40b1f || My Games: eşleşen oyun kurulu değil
+91fa8d41 || Kayıt dosyası içerebilir – geri dönüşüm kutusuna gider.
+9314eba7 || {0} şu anda çalışıyor – lütfen önce kapat.
+2cfe7684 || Tarayıcı önbelleği
+fbda9dae || Web önbelleği
+79dfb1c5 || İndirme verileri (depotcache)
+dd7ae522 || Günlükler
+ea3a6a6f || Kaldırılan oyunun gölgelendiricileri (uygulama {0})

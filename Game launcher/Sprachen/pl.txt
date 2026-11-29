@@ -2506,3 +2506,42 @@ bd2be37b || 🔌  Wyłącz
 9e670ba9 || Witaj w Vice City.
 61059167 || Przywołałeś Jason & Lucia.
 9f04d7cc || Wrzuć własny plik MP3 (i jeśli chcesz, czcionkę) do folderu JasonLucia, a następnym razem zagra muzyka. Kliknij tutaj, aby go otworzyć.
+92b369bb || Zamknij powiadomienie
+161ca7f4 || ✨  Porządki
+51a362f7 || Znajduje gry zainstalowane podwójnie, pozostałości odinstalowanych gier, zbędne pliki instalacyjne i pamięć podręczną launcherów.
+d0a7d1e9 || Zamykaj inne launchery po grze
+ef4502de || EA app, Ubisoft Connect, Battle.net i inne są zamykane 30 sekund po grze, żeby nie działały w tle. Tylko te, które otworzyły się dla gry, i nigdy w trakcie pobierania.
+d24795a9 || Kończ zawieszone procesy po grze
+f72f4fe9 || Programy zgłaszające awarie, jak UnityCrashHandler czy CrashReportClient, czasem zostają otwarte po grze. Launcher je kończy. Programy anti-cheat nigdy nie są ruszane.
+a3e58661 || Zamknięte:
+a1fc8ab1 || Zakończono zawieszone procesy: {0}
+32978d86 || Posprzątano po grze
+02c16b17 || 🗑  Usuń zaznaczone
+00022d43 || Gry zainstalowane podwójnie przez różne launchery. Zwykle wystarczy jedna wersja – drugą możesz tu odinstalować.
+28759f32 || Foldery gier, które nie są już zainstalowane. Pewne znaleziska są już zaznaczone. Foldery z „My Games” mogą zawierać zapisy gry: trafiają do kosza.
+a48a19ba || Pliki instalacyjne (DirectX, Visual C++ itp.), które gry przynoszą ze sobą i których po instalacji już nie potrzebują. Gdyby czegoś brakowało, „Sprawdź pliki” w launcherze to przywróci.
+2042eff9 || Pamięć podręczna launcherów (cache przeglądarki, stare dane pobierania, shadery odinstalowanych gier). W razie potrzeby wypełni się sama.
+5c9f3926 || Nie znaleziono podwójnych gier.
+af239667 || Nic nie znaleziono – tu już wszystko jest czyste.
+2537edf8 || Podwójne gry
+1fa3f596 || Pozostałości
+75d2535e || Pliki instalacyjne
+bf1f5067 || Pamięć podręczna launcherów
+be8d56ee || Usunąć elementy: {0}?
+bfbdb73f || Foldery, które mogą zawierać zapisy gry, trafiają do kosza.
+fa735f4f || Usuwanie ...
+0d0d7cb2 || Nie udało się usunąć folderów: {0} (w użyciu lub chronione).
+688a9a72 || Odinstaluj tę wersję
+c74e0305 || Steam: gra nie jest już zainstalowana
+7715ba51 || Zawartość Warsztatu (aplikacja {0})
+b66cd607 || Przerwane pobieranie (aplikacja {0})
+fae068b0 || nie należy do żadnej zainstalowanej gry
+f84d3166 || Nie do końca pewne – sprawdź, czy ten folder jest ci jeszcze potrzebny.
+06f40b1f || My Games: brak pasującej zainstalowanej gry
+91fa8d41 || Może zawierać zapisy gry – trafi do kosza.
+9314eba7 || {0} jest uruchomiony – najpierw go zamknij.
+2cfe7684 || Pamięć podręczna przeglądarki
+fbda9dae || Pamięć podręczna sieci
+79dfb1c5 || Dane pobierania (depotcache)
+dd7ae522 || Dzienniki
+ea3a6a6f || Shadery odinstalowanej gry (aplikacja {0})

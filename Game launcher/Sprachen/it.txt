@@ -2506,3 +2506,42 @@ bd2be37b || 🔌  Arresta
 9e670ba9 || Benvenuto a Vice City.
 61059167 || Hai chiamato Jason & Lucia.
 9f04d7cc || Metti un tuo MP3 (e, se vuoi, un font) nella cartella JasonLucia: la prossima volta partirà la musica. Clicca qui per aprirla.
+92b369bb || Chiudi notifica
+161ca7f4 || ✨  Pulizia
+51a362f7 || Trova giochi installati due volte, resti di giochi disinstallati, file di installazione superflui e cache dei launcher.
+d0a7d1e9 || Chiudi gli altri launcher dopo il gioco
+ef4502de || EA app, Ubisoft Connect, Battle.net & co. vengono chiusi 30 secondi dopo il gioco, così non restano attivi in background. Solo quelli aperti per il gioco e mai durante un download.
+d24795a9 || Termina i processi rimasti appesi dopo il gioco
+f72f4fe9 || I segnalatori di crash come UnityCrashHandler o CrashReportClient a volte restano aperti dopo il gioco. Il launcher li chiude. I programmi anti-cheat non vengono mai toccati.
+a3e58661 || Chiusi:
+a1fc8ab1 || {0} processi appesi terminati
+32978d86 || Pulizia dopo il gioco
+02c16b17 || 🗑  Elimina selezionati
+00022d43 || Giochi che hai installato due volte tramite launcher diversi. Di solito basta una versione: l'altra puoi disinstallarla qui.
+28759f32 || Cartelle di giochi non più installati. I risultati sicuri sono già selezionati. Le cartelle di "My Games" possono contenere salvataggi: finiscono nel cestino.
+a48a19ba || File di installazione (DirectX, Visual C++ & co.) inclusi nei giochi e non più necessari dopo l'installazione. Se manca qualcosa, "Verifica file" nel launcher lo ripristina.
+2042eff9 || Cache dei launcher (cache del browser, vecchi dati di download, shader di giochi disinstallati). Si riempiono da sole quando serve.
+5c9f3926 || Nessun gioco doppio trovato.
+af239667 || Nessun risultato: qui è già tutto pulito.
+2537edf8 || Giochi doppi
+1fa3f596 || Resti
+75d2535e || File di installazione
+bf1f5067 || Cache dei launcher
+be8d56ee || Eliminare {0} elementi?
+bfbdb73f || Le cartelle che possono contenere salvataggi finiscono nel cestino.
+fa735f4f || Eliminazione ...
+0d0d7cb2 || Impossibile eliminare {0} cartelle (in uso o protette).
+688a9a72 || Disinstalla questa versione
+c74e0305 || Steam: gioco non più installato
+7715ba51 || Contenuti del Workshop (app {0})
+b66cd607 || Download interrotto (app {0})
+fae068b0 || non appartiene a nessun gioco installato
+f84d3166 || Non del tutto sicuro: controlla se ti serve ancora questa cartella.
+06f40b1f || My Games: nessun gioco corrispondente installato
+91fa8d41 || Può contenere salvataggi: finisce nel cestino.
+9314eba7 || {0} è in esecuzione: chiudilo prima.
+2cfe7684 || Cache del browser
+fbda9dae || Cache web
+79dfb1c5 || Dati di download (depotcache)
+dd7ae522 || Log
+ea3a6a6f || Shader di un gioco disinstallato (app {0})

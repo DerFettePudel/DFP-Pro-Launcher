@@ -2506,3 +2506,42 @@ bd2be37b || 🔌  Afsluiten
 9e670ba9 || Welkom in Vice City.
 61059167 || Je hebt Jason & Lucia geroepen.
 9f04d7cc || Zet je eigen MP3 (en als je wilt een lettertype) in de map JasonLucia, dan speelt er de volgende keer muziek. Klik hier om hem te openen.
+92b369bb || Melding sluiten
+161ca7f4 || ✨  Opruimen
+51a362f7 || Vindt dubbel geïnstalleerde games, resten van verwijderde games, overbodige installatiebestanden en launcher-caches.
+d0a7d1e9 || Andere launchers sluiten na het spelen
+ef4502de || EA app, Ubisoft Connect, Battle.net & co. worden 30 seconden na het spelen gesloten, zodat ze niet op de achtergrond blijven draaien. Alleen de launchers die voor de game zijn geopend, en nooit tijdens een download.
+d24795a9 || Achtergebleven processen na het spelen beëindigen
+f72f4fe9 || Crashmelders zoals UnityCrashHandler of CrashReportClient blijven soms open na het spelen. De launcher sluit ze af. Anti-cheatprogramma's worden nooit aangeraakt.
+a3e58661 || Gesloten:
+a1fc8ab1 || {0} achtergebleven processen beëindigd
+32978d86 || Opgeruimd na het spelen
+02c16b17 || 🗑  Selectie verwijderen
+00022d43 || Games die je via meerdere launchers dubbel hebt geïnstalleerd. Eén versie is meestal genoeg – de andere kun je hier verwijderen.
+28759f32 || Mappen van games die niet meer geïnstalleerd zijn. Zekere vondsten zijn al aangevinkt. Mappen uit "My Games" kunnen savegames bevatten: die gaan naar de prullenbak.
+a48a19ba || Installatiebestanden (DirectX, Visual C++ & co.) die games meebrengen en na de installatie niet meer nodig hebben. Ontbreekt er ooit iets, dan haalt "Bestanden controleren" in de launcher het terug.
+2042eff9 || Caches van launchers (browsercache, oude downloadgegevens, shaders van verwijderde games). Ze vullen zich vanzelf weer als dat nodig is.
+5c9f3926 || Geen dubbele games gevonden.
+af239667 || Niets gevonden – hier is alles al schoon.
+2537edf8 || Dubbele games
+1fa3f596 || Resten
+75d2535e || Installatiebestanden
+bf1f5067 || Launcher-caches
+be8d56ee || {0} items verwijderen?
+bfbdb73f || Mappen die savegames kunnen bevatten, gaan naar de prullenbak.
+fa735f4f || Verwijderen ...
+0d0d7cb2 || {0} mappen konden niet worden verwijderd (in gebruik of beveiligd).
+688a9a72 || Deze versie verwijderen
+c74e0305 || Steam: game niet meer geïnstalleerd
+7715ba51 || Workshop-inhoud (app {0})
+b66cd607 || Afgebroken download (app {0})
+fae068b0 || hoort bij geen enkele geïnstalleerde game
+f84d3166 || Niet helemaal zeker – controleer of je deze map nog nodig hebt.
+06f40b1f || My Games: geen bijbehorende game geïnstalleerd
+91fa8d41 || Kan savegames bevatten – gaat naar de prullenbak.
+9314eba7 || {0} is actief – sluit het eerst af.
+2cfe7684 || Browsercache
+fbda9dae || Webcache
+79dfb1c5 || Downloadgegevens (depotcache)
+dd7ae522 || Logboeken
+ea3a6a6f || Shaders van verwijderde game (app {0})
