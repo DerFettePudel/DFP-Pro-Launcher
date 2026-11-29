@@ -329,6 +329,20 @@ namespace Game_launcher
             public string szOEMVxD;
         }
 
+        // Raw Input: billige Liste der angeschlossenen Eingabegeräte (ohne die Geräte-Suche von WinMM/DirectInput)
+        [Interop.StructLayout(Interop.LayoutKind.Sequential)]
+        internal struct RawInputDeviceList
+        {
+            public IntPtr hDevice;
+            public uint dwType;
+        }
+
+        [Interop.DllImport("user32.dll", SetLastError = true)]
+        internal static extern uint GetRawInputDeviceList([Interop.Out] RawInputDeviceList[]? pRawInputDeviceList, ref uint puiNumDevices, uint cbSize);
+
+        [Interop.DllImport("user32.dll", SetLastError = true, EntryPoint = "GetRawInputDeviceInfoW")]
+        internal static extern uint GetRawInputDeviceInfo(IntPtr hDevice, uint uiCommand, IntPtr pData, ref uint pcbSize);
+
         [Interop.DllImport("winmm.dll")]
         internal static extern uint joyGetNumDevs();
 

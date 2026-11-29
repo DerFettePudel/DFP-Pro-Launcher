@@ -1555,6 +1555,66 @@ namespace Game_launcher
             return true;
         }
 
+        private long winMmLastScan = -10000;
+
+        /// <summary>
+        /// Ist ein Gamepad/Joystick angeschlossen, das nicht über XInput läuft (z. B. PlayStation-Controller)?
+        /// Nutzt die Raw-Input-Liste: schnell und ohne die Geräte-Suche von DirectInput.
+        /// </summary>
+        private static bool NonXInputGamepadPresent()
+        {
+            try
+            {
+                uint count = 0;
+                uint size = (uint)Interop.Marshal.SizeOf<NativePad.RawInputDeviceList>();
+                if (NativePad.GetRawInputDeviceList(null, ref count, size) != 0 || count == 0) return false;
+                var list = new NativePad.RawInputDeviceList[count];
+                uint got = NativePad.GetRawInputDeviceList(list, ref count, size);
+                if (got == uint.MaxValue) return false;
+
+                const uint RimTypeHid = 2, RidiDeviceInfo = 0x2000000b, RidiDeviceName = 0x20000007;
+                IntPtr info = Interop.Marshal.AllocHGlobal(64);
+                try
+                {
+                    for (int i = 0; i < (int)Math.Min(got, (uint)list.Length); i++)
+                    {
+                        if (list[i].dwType != RimTypeHid) continue;
+
+                        // RID_DEVICE_INFO (32 Byte): cbSize, dwType, dann bei HID: Vendor, Product, Version, UsagePage, Usage
+                        for (int b = 0; b < 64; b += 4) Interop.Marshal.WriteInt32(info, b, 0);
+                        Interop.Marshal.WriteInt32(info, 0, 32);
+                        uint infoSize = 32;
+                        if (NativePad.GetRawInputDeviceInfo(list[i].hDevice, RidiDeviceInfo, info, ref infoSize) == uint.MaxValue) continue;
+                        ushort usagePage = (ushort)Interop.Marshal.ReadInt16(info, 20);
+                        ushort usage = (ushort)Interop.Marshal.ReadInt16(info, 22);
+                        if (usagePage != 1 || (usage != 4 && usage != 5)) continue;   // 4 = Joystick, 5 = Gamepad
+
+                        // Xbox-Controller haben „IG_“ im Gerätenamen: die laufen über XInput
+                        uint chars = 0;
+                        NativePad.GetRawInputDeviceInfo(list[i].hDevice, RidiDeviceName, IntPtr.Zero, ref chars);
+                        if (chars == 0 || chars > 1024) return true;
+                        IntPtr name = Interop.Marshal.AllocHGlobal((int)chars * 2 + 2);
+                        try
+                        {
+                            if (NativePad.GetRawInputDeviceInfo(list[i].hDevice, RidiDeviceName, name, ref chars) == uint.MaxValue) return true;
+                            string path = Interop.Marshal.PtrToStringUni(name) ?? string.Empty;
+                            if (!path.Contains("IG_", StringComparison.OrdinalIgnoreCase)) return true;
+                        }
+                        finally
+                        {
+                            Interop.Marshal.FreeHGlobal(name);
+                        }
+                    }
+                }
+                finally
+                {
+                    Interop.Marshal.FreeHGlobal(info);
+                }
+            }
+            catch { }
+            return false;
+        }
+
         private bool PollWinMm(ref uint preferred, out PadButton pad)
         {
             pad = PadButton.None;
@@ -1569,6 +1629,18 @@ namespace Game_launcher
             if (preferred < count && TryReadWinMm(preferred, out pad)) return true;
 
             preferred = uint.MaxValue;
+
+            // Die Suche über alle Nummern lässt DirectInput jedes Mal die Geräteliste neu einlesen. Dabei hat Windows
+            // gelegentlich den Speicher beschädigt (Absturz 0xC0000374 in dinput.dll). Darum nur suchen, wenn überhaupt
+            // ein Gamepad ohne XInput angeschlossen ist, und höchstens alle 2 Sekunden.
+            long now = Environment.TickCount64;
+            if (now - winMmLastScan < 2000 || !NonXInputGamepadPresent())
+            {
+                padThreadDescription = string.Empty;
+                return false;
+            }
+            winMmLastScan = now;
+
             for (uint id = 0; id < count; id++)
             {
                 if (!TryReadWinMm(id, out pad)) continue;
