@@ -308,10 +308,8 @@ namespace Game_launcher
                     if (!string.IsNullOrEmpty(steam)) candidates.Add(System.IO.Path.Combine(steam, "steam.exe"));
                     break;
                 case "Epic Games":
-                    candidates.Add(System.IO.Path.Combine(pf, "Epic Games", "Launcher", "Portal", "Binaries", "Win64", "EpicGamesLauncher.exe"));
-                    candidates.Add(System.IO.Path.Combine(pf, "Epic Games", "Launcher", "Portal", "Binaries", "Win32", "EpicGamesLauncher.exe"));
-                    candidates.Add(System.IO.Path.Combine(pf86, "Epic Games", "Launcher", "Portal", "Binaries", "Win64", "EpicGamesLauncher.exe"));
-                    candidates.Add(System.IO.Path.Combine(pf86, "Epic Games", "Launcher", "Portal", "Binaries", "Win32", "EpicGamesLauncher.exe"));
+                    string? epicExe = Services.EpicData.LauncherExe();
+                    if (epicExe != null) candidates.Add(epicExe);
                     break;
                 case "EA":
                     candidates.Add(System.IO.Path.Combine(pf, "Electronic Arts", "EA Desktop", "EA Desktop", "EADesktop.exe"));
@@ -892,21 +890,9 @@ namespace Game_launcher
                 catch { }
             }
 
-            // Epic Games: Manifeste und ob die Installation fertig ist
-            string epic = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests");
-            try
-            {
-                if (Directory.Exists(epic))
-                {
-                    foreach (string item in Directory.EnumerateFiles(epic, "*.item"))
-                    {
-                        text.Append(System.IO.Path.GetFileName(item));
-                        try { text.Append(Regex.IsMatch(File.ReadAllText(item), "\"bIsIncompleteInstall\"\\s*:\\s*true") ? "-" : "+"); }
-                        catch { }
-                    }
-                }
-            }
-            catch { }
+            // Epic Games: Einträge und ob die Installation fertig ist
+            foreach (var entry in ReadEpic())
+                text.Append(entry.Key).Append(entry.IsInstalled ? '+' : '-');
 
             // Programmliste, Xbox-Pakete und die Registry-Zweige der Stores
             SubKeys(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");

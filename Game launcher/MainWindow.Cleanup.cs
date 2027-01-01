@@ -696,16 +696,10 @@ namespace Game_launcher
             string common = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
             try
             {
-                foreach (string file in SafeFiles(System.IO.Path.Combine(common, "Epic", "EpicGamesLauncher", "Data", "Manifests"), "*.item"))
-                {
-                    try
-                    {
-                        using var doc = JsonDocument.Parse(File.ReadAllText(file));
-                        string loc = GetJsonString(doc.RootElement, "InstallLocation");
-                        if (loc.Length > 0) result.Add(System.IO.Path.GetFullPath(loc));
-                    }
-                    catch { }
-                }
+                // Alle Einträge, auch Zusätze und halbe Installationen: Deren Ordner sind keine Reste
+                foreach (var entry in ReadEpic())
+                    if (entry.InstallDir.Length > 0) result.Add(System.IO.Path.GetFullPath(entry.InstallDir));
+
                 string dat = System.IO.Path.Combine(common, "Epic", "UnrealEngineLauncher", "LauncherInstalled.dat");
                 if (File.Exists(dat))
                 {

@@ -3099,28 +3099,8 @@ namespace Game_launcher
 
         private (string Name, long InstallSize, string Location)? ReadEpicDownload()
         {
-            string manifestDir = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                "Epic", "EpicGamesLauncher", "Data", "Manifests");
-            if (!Directory.Exists(manifestDir)) return null;
-
-            foreach (string file in Directory.EnumerateFiles(manifestDir, "*.item"))
-            {
-                try
-                {
-                    using var document = JsonDocument.Parse(File.ReadAllText(file));
-                    var root = document.RootElement;
-                    if (!root.TryGetProperty("bIsIncompleteInstall", out var incomplete) || incomplete.ValueKind != JsonValueKind.True) continue;
-
-                    string name = GetJsonString(root, "DisplayName");
-                    string location = GetJsonString(root, "InstallLocation");
-                    long size = root.TryGetProperty("InstallSize", out var sizeElement) && sizeElement.TryGetInt64(out long parsed) ? parsed : 0;
-                    if (name.Length > 0 && location.Length > 0) return (name, size, location);
-                }
-                catch { }
-            }
-
-            return null;
+            var entry = ReadEpic().FirstOrDefault(e => e.Downloading && e.Name.Length > 0 && e.InstallDir.Length > 0);
+            return entry == null ? null : (entry.Name, entry.InstallSize, entry.InstallDir);
         }
 
         private static readonly (string Process, string Label)[] StoreLaunchers =

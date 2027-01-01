@@ -280,51 +280,35 @@ namespace Game_launcher
             return map;
         }
 
+        private static List<Services.EpicEntry> ReadEpic()
+            => Services.EpicData.Read(Services.EpicData.DefaultDataDir(), Services.EpicData.DefaultOldManifestDir());
+
         private static void ScanEpicGames(Dictionary<string, GameItem> found, Dictionary<string, string> coverMap)
         {
             try
             {
-                string manifestDir = System.IO.Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                    "Epic", "EpicGamesLauncher", "Data", "Manifests");
-
-                if (!Directory.Exists(manifestDir)) return;
-
-                foreach (string itemFile in Directory.EnumerateFiles(manifestDir, "*.item"))
+                foreach (var entry in ReadEpic())
                 {
                     try
                     {
-                        using var document = JsonDocument.Parse(File.ReadAllText(itemFile));
-                        var root = document.RootElement;
-
-                        string gameName = GetJsonString(root, "DisplayName");
-                        string launchExe = GetJsonString(root, "LaunchExecutable");
-                        string installDir = GetJsonString(root, "InstallLocation");
-                        string appName = GetJsonString(root, "AppName");
-                        string catalogId = GetJsonString(root, "CatalogItemId");
-
-                        if (gameName == "" || launchExe == "" || installDir == "" || found.ContainsKey(gameName)) continue;
-                        if (root.TryGetProperty("bIsIncompleteInstall", out var incomplete) && incomplete.ValueKind == JsonValueKind.True) continue;
-
-                        string fullExePath = System.IO.Path.Combine(installDir, launchExe);
-                        if (!File.Exists(fullExePath)) continue;
+                        if (!entry.IsInstalled || entry.IsAddon || found.ContainsKey(entry.Name)) continue;
 
                         var game = new GameItem
                         {
-                            Name = gameName,
-                            ExecutablePath = fullExePath,
-                            InstallDir = installDir,
-                            LaunchUri = appName == ""
-                                ? null
-                                : $"com.epicgames.launcher://apps/{appName}?action=launch&silent=true",
+                            Name = entry.Name,
+                            ExecutablePath = entry.ExePath,
+                            InstallDir = entry.InstallDir,
+                            LaunchUri = entry.LaunchUri,
                             Source = "Epic Games",
-                            LocalIcon = ExtractIcon(fullExePath)
+                            LocalIcon = ExtractIcon(entry.ExePath)
                         };
 
-                        if (catalogId.Length > 0 && coverMap.TryGetValue(catalogId, out var coverUrl))
+                        // Neuer Launcher: Cover steht in seinem Katalog, alter Launcher: in catcache.bin
+                        if (entry.CoverUrl.Length > 0) game.CoverUrls.Add(entry.CoverUrl);
+                        else if (entry.CatalogId.Length > 0 && coverMap.TryGetValue(entry.CatalogId, out var coverUrl))
                             game.CoverUrls.Add(coverUrl);
 
-                        found[gameName] = game;
+                        found[entry.Name] = game;
                     }
                     catch { }
                 }
@@ -4714,12 +4698,7 @@ namespace Game_launcher
                 }
                 else if (store == "epic")
                 {
-                    string root = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-                    exe = new[]
-                    {
-                        System.IO.Path.Combine(root, "Epic Games", "Launcher", "Portal", "Binaries", "Win64", "EpicGamesLauncher.exe"),
-                        System.IO.Path.Combine(root, "Epic Games", "Launcher", "Portal", "Binaries", "Win32", "EpicGamesLauncher.exe")
-                    }.FirstOrDefault(File.Exists);
+                    exe = Services.EpicData.LauncherExe();
                 }
 
                 if (exe != null && File.Exists(exe)) logo = ExtractIcon(exe);
@@ -8008,22 +7987,8 @@ namespace Game_launcher
                 catch { }
             }
 
-            string epicDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests");
-            if (Directory.Exists(epicDir))
-            {
-                foreach (string file in Directory.EnumerateFiles(epicDir, "*.item"))
-                {
-                    try
-                    {
-                        using var document = JsonDocument.Parse(File.ReadAllText(file));
-                        var root = document.RootElement;
-                        if (!root.TryGetProperty("bIsIncompleteInstall", out var incomplete) || incomplete.ValueKind != JsonValueKind.True) continue;
-                        string name = GetJsonString(root, "DisplayName");
-                        if (name.Length > 0) result[file] = ("Epic Games", name, file);
-                    }
-                    catch { }
-                }
-            }
+            foreach (var entry in ReadEpic())
+                if (entry.Downloading && entry.Name.Length > 0) result[entry.Key] = ("Epic Games", entry.Name, entry.Key);
 
             return result;
         }
@@ -8033,17 +7998,12 @@ namespace Game_launcher
         {
             try
             {
+                // Epic: Schlüssel zeigt je nach Launcher auf eine Datei oder auf eine Zeile darin
+                if (store != "Steam") return ReadEpic().Any(e => e.Key == manifest && e.Complete);
+
                 if (!File.Exists(manifest)) return false;   // abgebrochen oder deinstalliert
-                string text = File.ReadAllText(manifest);
-
-                if (store == "Steam")
-                {
-                    long flags = ReadAcfNumber(text, "StateFlags");
-                    return (flags & 4) != 0 && (flags & (2 | 256 | 512 | 1048576 | 2097152)) == 0;   // 4 = vollständig installiert
-                }
-
-                using var document = JsonDocument.Parse(text);
-                return document.RootElement.TryGetProperty("bIsIncompleteInstall", out var incomplete) && incomplete.ValueKind == JsonValueKind.False;
+                long flags = ReadAcfNumber(File.ReadAllText(manifest), "StateFlags");
+                return (flags & 4) != 0 && (flags & (2 | 256 | 512 | 1048576 | 2097152)) == 0;   // 4 = vollständig installiert
             }
             catch
             {
